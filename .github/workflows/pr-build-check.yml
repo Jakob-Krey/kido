@@ -1,0 +1,26 @@
+name: PR Build Check
+
+# Prueft bei jedem PR (v. a. Dependabot), ob der statische Build noch durchlaeuft.
+# Ohne PUBLIC_SUPABASE_URL baut die Seite im Demo-Modus; Secrets werden nicht gebraucht.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
