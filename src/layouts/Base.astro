@@ -34,7 +34,7 @@ const { title, description = 'Kurse, Spielgruppen und Ferienprogramme in Mülhei
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
   h1, h2, h3 { line-height: 1.15; }
   a { color: var(--accent-dark); }
   @media (prefers-color-scheme: dark) { a { color: var(--accent); } }
