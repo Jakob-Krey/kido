@@ -6,57 +6,77 @@ const searchUrl = import.meta.env.PUBLIC_SUPABASE_URL
   : '';
 const anonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '';
 const ages = Array.from({ length: 13 }, (_, i) => i);
+const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden', 'Kostenlos', 'Am Nachmittag'];
 ---
 <Base title="Kido – Angebote für Kinder in Mülheim an der Ruhr">
-  <header class="hero">
-    <div class="wrap">
-      <p class="logo">Kido</p>
-      <h1>Was können wir heute mit unserem Kind unternehmen?</h1>
-      <p class="lead">Gib Alter und Ort ein – wir zeigen dir passende Kurse, Spielgruppen und Ferienprogramme aus geprüften lokalen Quellen.</p>
+  <div class="dots" aria-hidden="true"></div>
 
-      <form id="search" class="search" data-url={searchUrl} data-key={anonKey}>
-        <label>Alter des Kindes
-          <select name="alter" required>
-            <option value="" disabled selected>Bitte wählen</option>
-            {ages.map((a) => <option value={a}>{a === 0 ? 'unter 1 Jahr' : a === 1 ? '1 Jahr' : `${a} Jahre`}</option>)}
-          </select>
-        </label>
-        <label>Ort
-          <select name="ort" required>
-            <option>Mülheim an der Ruhr</option>
-          </select>
-        </label>
-        <button type="submit">Angebote finden</button>
-      </form>
-      <p class="hint">Für Kinder von 0 bis 12 Jahren. Wir speichern nur Alter und Ort.</p>
-    </div>
+  <header class="top wrap">
+    <span class="logo"><span class="mark">K</span>Kido</span>
+    <span class="badge">MVP · Mülheim an der Ruhr</span>
   </header>
 
   <main class="wrap">
+    <section class="hero">
+      <h1>Was können wir heute<br />mit unserem Kind machen?</h1>
+      <p class="lead">Kurse, Spielgruppen und Ferienprogramme aus geprüften lokalen Quellen – passend zum Alter deines Kindes.</p>
+
+      <form id="search" class="box" data-url={searchUrl} data-key={anonKey}>
+        <label class="query">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <span class="sr">Freie Suche (optional)</span>
+          <textarea name="q" rows="2" maxlength="200"
+            placeholder="Was sucht ihr? z. B. „etwas Kreatives am Nachmittag“ (optional)"></textarea>
+        </label>
+
+        <div class="controls">
+          <label class="pill">
+            <span class="sr">Alter des Kindes</span>
+            <select name="alter" required>
+              <option value="" disabled selected>Alter wählen</option>
+              {ages.map((a) => <option value={a}>{a === 0 ? 'unter 1 Jahr' : a === 1 ? '1 Jahr' : `${a} Jahre`}</option>)}
+            </select>
+          </label>
+          <label class="pill">
+            <span class="sr">Ort</span>
+            <select name="ort" required>
+              <option>Mülheim an der Ruhr</option>
+            </select>
+          </label>
+          <button type="submit" class="send" aria-label="Angebote finden">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+          </button>
+        </div>
+      </form>
+
+      <ul class="chips" aria-label="Vorschläge">
+        {suggestions.map((s) => <li><button type="button" class="chip" data-q={s}>{s}</button></li>)}
+      </ul>
+      <p class="hint">Ohne Anmeldung, ohne Cookies. Bitte keine persönlichen Daten in die freie Suche schreiben.</p>
+    </section>
+
     <section id="results" aria-live="polite" hidden>
-      <h2>Deine Empfehlungen</h2>
-      <p id="summary" class="summary"></p>
+      <div class="answer">
+        <span class="avatar" aria-hidden="true">K</span>
+        <p id="summary"></p>
+      </div>
       <ul id="list" class="list"></ul>
       <p class="disclaimer">Angaben ohne Gewähr. Bitte prüfe Termine und Preise beim Anbieter.</p>
     </section>
 
-    <section class="trust">
-      <h2>Geprüfte Quellen, keine Erfindungen</h2>
-      <ul>
-        <li><strong>Nur manuell geprüfte Quellen:</strong> Wir prüfen Webseite (robots.txt, Nutzungsbedingungen) und Anbieter (Verein, Stadt, bekannter Träger).</li>
-        <li><strong>Immer mit Beleg:</strong> Jedes Angebot zeigt Quelle, Link zum Original und das Datum der letzten Aktualisierung.</li>
-        <li><strong>Keine KI-Halluzinationen:</strong> Die Zusammenfassung nutzt ausschließlich Angebote aus unserer Datenbank.</li>
-        <li><strong>Abgelaufenes verschwindet:</strong> Vergangene Termine werden automatisch ausgeblendet.</li>
-      </ul>
-    </section>
-
-    <section class="how">
-      <h2>So funktioniert's</h2>
-      <ol>
-        <li>Alter und Ort angeben</li>
-        <li>Wir filtern passende Angebote aus der Datenbank</li>
-        <li>Du bekommst eine kurze, persönliche Zusammenfassung mit Links</li>
-      </ol>
+    <section class="facts">
+      <div>
+        <h2>Geprüfte Quellen</h2>
+        <p>Wir nehmen nur Quellen auf, die wir vorher geprüft haben: Webseite (robots.txt, Nutzungsbedingungen) und Anbieter (Verein, Stadt, bekannter Träger).</p>
+      </div>
+      <div>
+        <h2>Immer mit Beleg</h2>
+        <p>Jedes Angebot zeigt Quelle, Link zum Original und das Datum der letzten Aktualisierung.</p>
+      </div>
+      <div>
+        <h2>Nichts erfunden</h2>
+        <p>Die Zusammenfassung nutzt ausschließlich Angebote aus unserer Datenbank. Abgelaufenes verschwindet automatisch.</p>
+      </div>
     </section>
   </main>
 
@@ -66,36 +86,81 @@ const ages = Array.from({ length: 13 }, (_, i) => i);
 </Base>
 
 <style>
-  .hero { background: linear-gradient(180deg, #ffe7cf, var(--bg)); padding: 32px 0 40px; }
-  @media (prefers-color-scheme: dark) { .hero { background: linear-gradient(180deg, #3a2514, var(--bg)); } }
-  .logo { font-weight: 800; font-size: 1.4rem; color: var(--accent-dark); margin: 0 0 24px; }
-  h1 { font-size: clamp(1.7rem, 5vw, 2.4rem); margin: 0 0 12px; }
-  .lead { color: var(--muted); margin: 0 0 24px; }
-  .search { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; background: var(--card);
-    padding: 16px; border-radius: var(--radius); border: 1px solid var(--line); }
-  .search label { display: grid; gap: 4px; font-size: .85rem; color: var(--muted); }
-  select { font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--line);
-    background: var(--bg); color: var(--ink); }
-  button { grid-column: 1 / -1; font: inherit; font-weight: 700; padding: 12px; border: 0; border-radius: 10px;
-    background: var(--accent); color: #fff; cursor: pointer; }
-  button:hover { background: var(--accent-dark); }
-  button:disabled { opacity: .6; cursor: wait; }
-  .hint { color: var(--muted); font-size: .85rem; margin: 8px 0 0; }
-  @media (max-width: 520px) { .search { grid-template-columns: 1fr; } }
-  main section { margin: 32px 0; }
-  .list { list-style: none; padding: 0; display: grid; gap: 12px; }
-  .summary { background: var(--card); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 8px; }
-  .disclaimer, .foot { color: var(--muted); font-size: .85rem; }
-  .trust, .how { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 20px 12px; }
-  .foot { padding-bottom: 32px; }
+  .dots { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1.2px);
+    background-size: 18px 18px;
+    mask-image: radial-gradient(ellipse 70% 55% at 50% 30%, #000 20%, transparent 75%); }
+
+  .top { display: flex; align-items: center; justify-content: space-between; padding-top: 20px; }
+  .logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.1rem; }
+  .mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px;
+    background: var(--accent); color: #fff; font-size: .95rem; }
+  .badge { font-size: .75rem; color: var(--muted); border: 1px solid var(--line); background: var(--card);
+    padding: 2px 10px; border-radius: 99px; }
+
+  .hero { text-align: center; padding: 72px 0 24px; }
+  h1 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em;
+    font-size: clamp(2rem, 6vw, 3.2rem); margin: 0 0 16px; }
+  .lead { color: var(--muted); max-width: 520px; margin: 0 auto 32px; }
+
+  .box { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 14px 14px 12px; transition: border-color .15s, box-shadow .15s; }
+  .box:focus-within { border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    box-shadow: var(--shadow), 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+  .query { display: flex; gap: 10px; align-items: flex-start; padding: 2px 4px; }
+  .icon { width: 20px; height: 20px; margin-top: 4px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+  textarea { flex: 1; border: 0; outline: 0; resize: none; background: transparent; color: var(--ink);
+    font: inherit; font-size: 1.02rem; line-height: 1.5; padding: 2px 0; min-height: 3em; }
+  textarea::placeholder { color: color-mix(in srgb, var(--muted) 80%, transparent); }
+
+  .controls { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .pill select { appearance: none; font: inherit; font-size: .9rem; color: var(--ink); cursor: pointer;
+    background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b635c' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px;
+    border: 1px solid var(--line); border-radius: 99px; padding: 7px 32px 7px 14px; }
+  .pill select:invalid { color: var(--muted); }
+  .pill select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .send { margin-left: auto; width: 44px; height: 44px; border-radius: 13px; border: 0; cursor: pointer;
+    background: var(--accent); display: grid; place-items: center; transition: background .15s, transform .1s; }
+  .send svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .send:hover { background: var(--accent-dark); }
+  .send:active { transform: scale(.96); }
+  .send:disabled { opacity: .6; cursor: wait; }
+  .send:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .chips { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chip { font: inherit; font-size: .85rem; color: var(--ink); cursor: pointer; background: var(--card);
+    border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; transition: border-color .15s, background .15s; }
+  .chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .hint { color: var(--muted); font-size: .8rem; margin: 16px 0 0; }
+
+  #results { margin: 24px 0 8px; }
+  .answer { display: flex; gap: 12px; align-items: flex-start; }
+  .avatar { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: .9rem; }
+  #summary { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 4px var(--radius) var(--radius) var(--radius);
+    padding: 12px 16px; box-shadow: var(--shadow); }
+  .list { list-style: none; padding: 0 0 0 44px; margin: 16px 0 0; display: grid; gap: 10px; }
+  .disclaimer { color: var(--muted); font-size: .8rem; padding-left: 44px; }
+  @media (max-width: 520px) { .list, .disclaimer { padding-left: 0; } }
+
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 56px 0 24px; }
+  .facts div { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .facts h2 { font-family: var(--serif); font-weight: 500; font-size: 1.15rem; margin: 0 0 6px; }
+  .facts p { margin: 0; color: var(--muted); font-size: .88rem; }
+  @media (max-width: 640px) { .facts { grid-template-columns: 1fr; } .hero { padding-top: 48px; } }
+
+  .foot { color: var(--muted); font-size: .8rem; text-align: center; padding-bottom: 32px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 
 <style is:global>
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
-  .card h3 { margin: 0 0 4px; font-size: 1.05rem; }
-  .card .meta { color: var(--muted); font-size: .85rem; margin: 0 0 8px; }
-  .card .tag { display: inline-block; background: #ffe7cf; color: #8a4510; border-radius: 99px; padding: 0 10px; font-size: .75rem; margin-right: 6px; }
-  .card .src { font-size: .8rem; color: var(--muted); margin: 8px 0 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .card h3 { margin: 0 0 4px; font-size: 1.02rem; }
+  .card .meta { color: var(--muted); font-size: .85rem; margin: 0; }
+  .card .tag { display: inline-block; background: var(--accent-soft); color: var(--accent-dark); border-radius: 99px;
+    padding: 0 10px; font-size: .75rem; margin-right: 6px; }
+  .card .src { font-size: .78rem; color: var(--muted); margin: 8px 0 0; }
+  @media (prefers-color-scheme: dark) { .card .tag { color: var(--accent); } }
 </style>
 
 <script>
@@ -106,12 +171,18 @@ const ages = Array.from({ length: 13 }, (_, i) => i);
     { titel: 'Beispiel: Ferien-Werkstatt', kategorie: 'ferien', alter_von: 6, alter_bis: 12, anbieter: 'Beispiel-Träger', stadtteil: 'Styrum', kosten: '—', quelle_name: 'Demo', link_original: '#', zuletzt_aktualisiert: new Date().toISOString() },
   ];
 
-  type Offer = typeof demo[number];
+  type Offer = {
+    titel: string; kategorie: string; alter_von: number | null; alter_bis: number | null;
+    anbieter: string | null; stadtteil: string | null; kosten: string | null;
+    quelle_name: string; link_original: string | null; zuletzt_aktualisiert: string;
+  };
 
   const form = document.getElementById('search') as HTMLFormElement;
   const results = document.getElementById('results') as HTMLElement;
   const list = document.getElementById('list') as HTMLUListElement;
   const summary = document.getElementById('summary') as HTMLElement;
+  const textarea = form.querySelector('textarea')!;
+  const ageSelect = form.querySelector<HTMLSelectElement>('select[name="alter"]')!;
 
   function esc(s: unknown) {
     const d = document.createElement('div');
@@ -119,26 +190,53 @@ const ages = Array.from({ length: 13 }, (_, i) => i);
     return d.innerHTML;
   }
 
+  function ageText(o: Offer) {
+    if (o.alter_von == null && o.alter_bis == null) return '';
+    return `${o.alter_von ?? 0}–${o.alter_bis ?? 12} Jahre · `;
+  }
+
   function render(offers: Offer[], text: string) {
     summary.textContent = text;
     list.innerHTML = offers.map((o) => `
       <li class="card">
         <h3>${esc(o.titel)}</h3>
-        <p class="meta"><span class="tag">${esc(o.kategorie)}</span>${o.alter_von}–${o.alter_bis} Jahre · ${esc(o.anbieter)}${o.stadtteil ? ' · ' + esc(o.stadtteil) : ''}</p>
+        <p class="meta"><span class="tag">${esc(o.kategorie)}</span>${ageText(o)}${esc(o.anbieter)}${o.stadtteil ? ' · ' + esc(o.stadtteil) : ''}${o.kosten ? ' · ' + esc(o.kosten) : ''}</p>
         <p class="src">Quelle: ${esc(o.quelle_name)} · Stand: ${new Date(o.zuletzt_aktualisiert).toLocaleDateString('de-DE')}
           ${o.link_original && o.link_original !== '#' ? ` · <a href="${encodeURI(o.link_original)}" rel="noopener" target="_blank">Zum Original</a>` : ''}</p>
-      </li>`).join('') || '<li>Keine passenden Angebote gefunden.</li>';
+      </li>`).join('');
     results.hidden = false;
-    results.scrollIntoView({ behavior: 'smooth' });
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+
+  // Vorschlags-Chips fuellen die freie Suche
+  document.querySelectorAll<HTMLButtonElement>('.chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      textarea.value = chip.dataset.q ?? '';
+      if (ageSelect.value) form.requestSubmit();
+      else ageSelect.focus();
+    });
+  });
+
+  // Enter sendet, Shift+Enter macht eine neue Zeile
+  textarea.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!form.reportValidity()) return;
     const data = new FormData(form);
     const alter = Number(data.get('alter'));
     const ort = String(data.get('ort'));
-    const btn = form.querySelector('button')!;
+    const q = String(data.get('q') ?? '').trim().slice(0, 200);
+    const btn = form.querySelector<HTMLButtonElement>('.send')!;
     btn.disabled = true;
+    summary.textContent = 'Ich suche passende Angebote …';
+    list.innerHTML = '';
+    results.hidden = false;
     try {
       const url = form.dataset.url;
       if (!url) {
@@ -149,10 +247,11 @@ const ages = Array.from({ length: 13 }, (_, i) => i);
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${form.dataset.key}` },
-        body: JSON.stringify({ alter, ort }),
+        body: JSON.stringify(q ? { alter, ort, q } : { alter, ort }),
       });
+      const json = await res.json().catch(() => ({}));
+      if (res.status === 429) return render([], json.error ?? 'Zu viele Anfragen. Bitte versuche es gleich noch einmal.');
       if (!res.ok) throw new Error(String(res.status));
-      const json = await res.json();
       render(json.offers ?? [], json.summary ?? '');
     } catch {
       render([], 'Das hat leider nicht geklappt. Bitte versuche es später noch einmal.');
