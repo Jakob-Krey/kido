@@ -9,7 +9,7 @@ const ages = Array.from({ length: 13 }, (_, i) => i);
 const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden', 'Kostenlos', 'Am Nachmittag'];
 ---
 <Base title="Kido – Angebote für Kinder in Mülheim an der Ruhr">
-  <div class="dots" aria-hidden="true"></div>
+  <div class="aura" aria-hidden="true"><span></span><span></span><span></span></div>
 
   <header class="top">
     <span class="logo"><span class="mark">K</span>Kido</span>
@@ -83,10 +83,20 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
 </Base>
 
 <style>
-  .dots { position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1.2px);
-    background-size: 18px 18px;
-    mask-image: radial-gradient(ellipse 95% 70% at 50% 25%, #000 30%, transparent 85%); }
+  /* Hintergrund: weiche Gruentoene, die langsam fliessen (nur transform, laeuft fluessig) */
+  .aura { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+    background: linear-gradient(180deg, #eef6f0 0%, var(--bg) 70%); }
+  .aura span { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; will-change: transform; }
+  .aura span:nth-child(1) { width: 55vmax; height: 55vmax; left: -15vmax; top: -20vmax; background: #bfe3cb;
+    animation: drift-a 26s ease-in-out infinite alternate; }
+  .aura span:nth-child(2) { width: 45vmax; height: 45vmax; right: -12vmax; top: 5vmax; background: #d4eedc;
+    animation: drift-b 32s ease-in-out infinite alternate; }
+  .aura span:nth-child(3) { width: 40vmax; height: 40vmax; left: 25vw; bottom: -22vmax; background: #c9e9e0;
+    animation: drift-c 38s ease-in-out infinite alternate; }
+  @keyframes drift-a { to { transform: translate(18vw, 12vh) scale(1.15); } }
+  @keyframes drift-b { to { transform: translate(-20vw, 18vh) scale(.9); } }
+  @keyframes drift-c { to { transform: translate(-12vw, -16vh) scale(1.2); } }
+  @media (prefers-reduced-motion: reduce) { .aura span { animation: none; } }
 
   .top { display: flex; align-items: center; justify-content: space-between; padding: 20px clamp(16px, 3vw, 40px) 0; }
   .logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.1rem; }
