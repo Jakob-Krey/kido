@@ -69,7 +69,6 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
             <select name="kosten">
               <option value="" selected>Kosten egal</option>
               <option value="kostenlos">Kostenlos</option>
-              <option value="kostenpflichtig">Kostenpflichtig</option>
             </select>
           </label>
           <button type="submit" class="send" aria-label="Angebote finden">
@@ -440,7 +439,7 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
       if (!url) {
         const hits = demo.filter((o) =>
           (alter == null || (alter >= (o.alter_von ?? 0) && alter <= (o.alter_bis ?? 12))) &&
-          (!kosten || (!!o.kosten && (kosten === 'kostenlos') === isFree(o.kosten))));
+          (!kosten || (!!o.kosten && isFree(o.kosten))));
         const n = hits.length;
         render(hits, n
           ? `Wir haben ${n === 1 ? 'ein Angebot' : `${n} Angebote`} für dich gefunden (Demo-Modus: nur Platzhalter).`

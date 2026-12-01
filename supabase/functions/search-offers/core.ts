@@ -28,7 +28,7 @@ export type Offer = {
   quelle_name: string;
 };
 
-export const KOSTEN = ["kostenlos", "kostenpflichtig"] as const;
+export const KOSTEN = ["kostenlos"] as const; // nur "kostenlos" als Filter, sonst egal
 export type Kosten = (typeof KOSTEN)[number];
 export type SearchInput = { alter?: number; ort?: string; kosten?: Kosten; q?: string };
 
@@ -37,11 +37,9 @@ export function isFree(kosten: string | null): boolean {
   return !!kosten && /kostenlos|kostenfrei|gratis|^0+([,.]0+)?\s*€?$/i.test(kosten.trim());
 }
 
-/** Kostenfilter: Angebote ohne Kostenangabe fallen bei beiden Filtern heraus. */
+/** Kostenfilter: mit "kostenlos" nur Angebote, die ausdruecklich kostenlos sind (ohne Angabe fallen heraus). */
 export function matchesKosten(o: Pick<Offer, "kosten">, kosten?: Kosten): boolean {
-  if (!kosten) return true;
-  if (!o.kosten) return false;
-  return kosten === "kostenlos" ? isFree(o.kosten) : !isFree(o.kosten);
+  return !kosten || isFree(o.kosten);
 }
 export const MAX_QUERY_LENGTH = 200;
 
