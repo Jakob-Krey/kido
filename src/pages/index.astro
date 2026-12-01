@@ -38,14 +38,15 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
         <div class="controls">
           <label class="pill">
             <span class="sr">Alter des Kindes</span>
-            <select name="alter" required>
-              <option value="" disabled selected>Alter wählen</option>
+            <select name="alter">
+              <option value="" selected>Jedes Alter</option>
               {ages.map((a) => <option value={a}>{a === 0 ? 'unter 1 Jahr' : a === 1 ? '1 Jahr' : `${a} Jahre`}</option>)}
             </select>
           </label>
           <label class="pill">
             <span class="sr">Ort</span>
-            <select name="ort" required>
+            <select name="ort">
+              <option value="" selected>Jeder Ort</option>
               <option>Mülheim an der Ruhr</option>
             </select>
           </label>
@@ -219,7 +220,6 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
   const list = document.getElementById('list') as HTMLUListElement;
   const headline = document.getElementById('headline') as HTMLElement;
   const textarea = form.querySelector('textarea')!;
-  const ageSelect = form.querySelector<HTMLSelectElement>('select[name="alter"]')!;
 
   function esc(s: unknown) {
     const d = document.createElement('div');
@@ -334,8 +334,7 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
   document.querySelectorAll<HTMLButtonElement>('.chip').forEach((chip) => {
     chip.addEventListener('click', () => {
       textarea.value = chip.dataset.q ?? '';
-      if (ageSelect.value) form.requestSubmit();
-      else ageSelect.focus();
+      form.requestSubmit();
     });
   });
 
@@ -351,8 +350,9 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
     e.preventDefault();
     if (!form.reportValidity()) return;
     const data = new FormData(form);
-    const alter = Number(data.get('alter'));
-    const ort = String(data.get('ort'));
+    // Alter und Ort sind optional: leer = kein Filter
+    const alter = data.get('alter') ? Number(data.get('alter')) : undefined;
+    const ort = String(data.get('ort') ?? '') || undefined;
     const q = String(data.get('q') ?? '').trim().slice(0, 200);
     const btn = form.querySelector<HTMLButtonElement>('.send')!;
     btn.disabled = true;
@@ -362,14 +362,14 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
     try {
       const url = form.dataset.url;
       if (!url) {
-        const hits = demo.filter((o) => alter >= (o.alter_von ?? 0) && alter <= (o.alter_bis ?? 12));
+        const hits = demo.filter((o) => alter == null || (alter >= (o.alter_von ?? 0) && alter <= (o.alter_bis ?? 12)));
         render(hits, 'Demo-Modus: Das Backend ist noch nicht angebunden, dies sind nur Platzhalter.');
         return;
       }
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${form.dataset.key}` },
-        body: JSON.stringify(q ? { alter, ort, q } : { alter, ort }),
+        body: JSON.stringify({ alter, ort, q: q || undefined }),
       });
       const json = await res.json().catch(() => ({}));
       if (res.status === 429) return render([], json.error ?? 'Zu viele Anfragen. Bitte versuche es gleich noch einmal.');
