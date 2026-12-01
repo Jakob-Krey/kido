@@ -173,10 +173,6 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
   .bg-mint { --card-bg: #dcf2e4; }
   .bg-peach { --card-bg: #fde8d4; }
   .bg-ice { --card-bg: #e8f0fd; }
-  /* Ausgebucht: Hinweis oben, Karte leicht abgeschwaecht, bleibt aber lesbar und verlinkt */
-  .full-badge { align-self: flex-start; font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-    color: #fff; background: #b4372a; padding: 4px 10px; border-radius: 8px; }
-  .card.is-full h3, .card.is-full .info { opacity: .6; }
   .card h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
   /* Fakten als Liste: Icon-Kreis | kleines Label | Wert */
   .info { list-style: none; display: grid; gap: 12px; margin: 0; padding: 0; }
@@ -205,8 +201,7 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
   // Demo-Daten, solange keine Edge Function konfiguriert ist (nur Platzhalter, keine echten Angebote!)
   type Offer = {
     titel: string; kategorie: string; alter_von: number | null; alter_bis: number | null;
-    anbieter: string | null; stadtteil: string | null;
-    plaetze_gesamt?: number | null; plaetze_frei?: number | null; ausgebucht?: boolean | null; ort?: string | null; kosten: string | null;
+    anbieter: string | null; stadtteil: string | null; ort?: string | null; kosten: string | null;
     termin_typ?: string | null; start_at?: string | null; end_at?: string | null; wochentage?: string[] | null;
     uhrzeit_von?: string | null; uhrzeit_bis?: string | null; zeitraum_von?: string | null; zeitraum_bis?: string | null;
     quelle_name: string; link_original: string | null; zuletzt_aktualisiert: string;
@@ -215,8 +210,8 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
   const now = new Date().toISOString();
   const demo: Offer[] = [
     { titel: 'Beispiel: Babyschwimmen', kategorie: 'schwimmen', alter_von: 0, alter_bis: 2, anbieter: 'Beispiel-Anbieter', stadtteil: 'Innenstadt', kosten: null, termin_typ: 'regelmaessig', wochentage: ['samstag'], uhrzeit_von: '10:00', quelle_name: 'Demo', link_original: null, zuletzt_aktualisiert: now },
-    { titel: 'Beispiel: Kinderturnen', kategorie: 'sport', alter_von: 3, alter_bis: 6, anbieter: 'Beispiel-Verein e. V.', stadtteil: 'Saarn', kosten: null, termin_typ: 'regelmaessig', wochentage: ['montag'], uhrzeit_von: '16:00', quelle_name: 'Demo', link_original: null, plaetze_gesamt: 15, plaetze_frei: 3, zuletzt_aktualisiert: now },
-    { titel: 'Beispiel: Ferien-Werkstatt', kategorie: 'ferien', alter_von: 6, alter_bis: 12, anbieter: 'Beispiel-Träger', stadtteil: 'Styrum', kosten: null, termin_typ: 'mehrtaegig', zeitraum_von: '2027-04-06', zeitraum_bis: '2027-04-09', quelle_name: 'Demo', link_original: null, plaetze_gesamt: 12, plaetze_frei: 0, ausgebucht: true, zuletzt_aktualisiert: now },
+    { titel: 'Beispiel: Kinderturnen', kategorie: 'sport', alter_von: 3, alter_bis: 6, anbieter: 'Beispiel-Verein e. V.', stadtteil: 'Saarn', kosten: null, termin_typ: 'regelmaessig', wochentage: ['montag'], uhrzeit_von: '16:00', quelle_name: 'Demo', link_original: null, zuletzt_aktualisiert: now },
+    { titel: 'Beispiel: Ferien-Werkstatt', kategorie: 'ferien', alter_von: 6, alter_bis: 12, anbieter: 'Beispiel-Träger', stadtteil: 'Styrum', kosten: null, termin_typ: 'mehrtaegig', zeitraum_von: '2027-04-06', zeitraum_bis: '2027-04-09', quelle_name: 'Demo', link_original: null, zuletzt_aktualisiert: now },
   ];
 
   const form = document.getElementById('search') as HTMLFormElement;
@@ -292,20 +287,12 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
     alter: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
     ort: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     wann: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    plaetze: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.9-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2.1.6 3.5 2.3 3.5 5.2"/>',
     kosten: '<path d="M17 6.5a6.5 6.5 0 1 0 0 11"/><path d="M4 10h9M4 14h9"/>',
   };
 
   function infoRow(icon: string, label: string, value: string) {
     return `<li><span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[icon]}</svg></span>
       <span class="info-text"><span class="info-label">${label}</span><span class="info-value">${esc(value)}</span></span></li>`;
-  }
-
-  function placesText(o: Offer) {
-    if (o.ausgebucht) return 'Ausgebucht';
-    if (o.plaetze_frei == null) return '';
-    const frei = o.plaetze_frei === 1 ? '1 Platz frei' : `${o.plaetze_frei} Plätze frei`;
-    return o.plaetze_gesamt ? `${frei} von ${o.plaetze_gesamt}` : frei;
   }
 
   function card(o: Offer, bg: string) {
@@ -315,11 +302,9 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
       ['ort', 'Ort', o.stadtteil || o.ort || ''],
       ['wann', 'Wann', timeText(o)],
       ['kosten', 'Kosten', costText(o.kosten)],
-      ['plaetze', 'Plätze', placesText(o)],
     ];
     return `
-      <li class="card ${bg}${o.ausgebucht ? ' is-full' : ''}">
-        ${o.ausgebucht ? '<span class="full-badge">Ausgebucht</span>' : ''}
+      <li class="card ${bg}">
         <h3>${esc(o.titel)}</h3>
         <ul class="info">${facts.filter(([, , v]) => v).map(([i, l, v]) => infoRow(i, l, v)).join('')}</ul>
         <div class="card-foot">
