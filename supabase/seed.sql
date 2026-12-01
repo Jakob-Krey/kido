@@ -28,7 +28,8 @@ insert into public.offers (id, source_id, titel, kurzbeschreibung, kategorie, al
                            anbieter, strasse, plz, stadtteil,
                            termin_typ, start_at, end_at, wochentage, uhrzeit_von, uhrzeit_bis,
                            zeitraum_von, zeitraum_bis, gueltig_bis,
-                           kosten, anmeldung_noetig, link_original)
+                           kosten, anmeldung_noetig, link_original,
+                           plaetze_gesamt, plaetze_frei, ausgebucht)
 values
 (
   '00000000-0000-4000-8000-000000000101',
@@ -42,7 +43,8 @@ values
   array['dienstag'], '15:00', '16:00',
   '2026-12-01', '2027-06-01', '2027-06-01',
   'kostenlos', true,
-  'https://freizeit.muelheim-ruhr.de/angebote/tanzworkshop_f%C3%BCr_kinder_kooperation_mit_tanzschule_national_vibes'
+  'https://freizeit.muelheim-ruhr.de/angebote/tanzworkshop_f%C3%BCr_kinder_kooperation_mit_tanzschule_national_vibes',
+  12, 12, false
 ),
 (
   '00000000-0000-4000-8000-000000000102',
@@ -56,7 +58,8 @@ values
   array['montag'], '16:30', '18:00',
   '2027-01-11', '2027-02-01', '2027-02-01',
   'kostenlos', true,
-  'https://freizeit.muelheim-ruhr.de/angebote/puppentheaterkurs_f%C3%BCr_6-_bis_8-j%C3%A4hrige'
+  'https://freizeit.muelheim-ruhr.de/angebote/puppentheaterkurs_f%C3%BCr_6-_bis_8-j%C3%A4hrige',
+  10, 0, true
 )
 on conflict (id) do update set
   titel = excluded.titel, kurzbeschreibung = excluded.kurzbeschreibung, kategorie = excluded.kategorie,
@@ -67,4 +70,5 @@ on conflict (id) do update set
   zeitraum_von = excluded.zeitraum_von, zeitraum_bis = excluded.zeitraum_bis,
   gueltig_bis = excluded.gueltig_bis, kosten = excluded.kosten,
   anmeldung_noetig = excluded.anmeldung_noetig, link_original = excluded.link_original,
+  plaetze_gesamt = excluded.plaetze_gesamt, plaetze_frei = excluded.plaetze_frei, ausgebucht = excluded.ausgebucht,
   zuletzt_aktualisiert = now();
