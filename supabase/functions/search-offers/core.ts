@@ -28,19 +28,36 @@ export type Offer = {
   quelle_name: string;
 };
 
-export type SearchInput = { alter?: number; ort?: string; q?: string };
+export const KOSTEN = ["kostenlos", "kostenpflichtig"] as const;
+export type Kosten = (typeof KOSTEN)[number];
+export type SearchInput = { alter?: number; ort?: string; kosten?: Kosten; q?: string };
+
+/** kosten ist Freitext aus der Quelle; "kostenlos", "gratis", "0 €" usw. zaehlen als kostenlos. */
+export function isFree(kosten: string | null): boolean {
+  return !!kosten && /kostenlos|kostenfrei|gratis|^0+([,.]0+)?\s*€?$/i.test(kosten.trim());
+}
+
+/** Kostenfilter: Angebote ohne Kostenangabe fallen bei beiden Filtern heraus. */
+export function matchesKosten(o: Pick<Offer, "kosten">, kosten?: Kosten): boolean {
+  if (!kosten) return true;
+  if (!o.kosten) return false;
+  return kosten === "kostenlos" ? isFree(o.kosten) : !isFree(o.kosten);
+}
 export const MAX_QUERY_LENGTH = 200;
 
 /** Prueft den Request-Body. Gibt die bereinigte Eingabe oder eine Fehlermeldung zurueck. */
 export function parseInput(body: unknown): SearchInput | { error: string } {
   if (typeof body !== "object" || body === null) return { error: "Ungültige Anfrage." };
-  const { alter, ort, q } = body as Record<string, unknown>;
+  const { alter, ort, kosten, q } = body as Record<string, unknown>;
   // Alter und Ort sind optional (fehlend/null = kein Filter)
   if (alter != null && (typeof alter !== "number" || !Number.isInteger(alter) || alter < 0 || alter > 12)) {
     return { error: "Alter muss eine ganze Zahl von 0 bis 12 sein." };
   }
   if (ort != null && ort !== "" && (typeof ort !== "string" || !(ORTE as readonly string[]).includes(ort))) {
     return { error: "Dieser Ort wird noch nicht unterstützt." };
+  }
+  if (kosten != null && kosten !== "" && !(KOSTEN as readonly unknown[]).includes(kosten)) {
+    return { error: "Ungültiger Kostenfilter." };
   }
   if (q !== undefined && typeof q !== "string") return { error: "Ungültige Suche." };
   // Freitext: Steuerzeichen entfernen, Leerraum zusammenfassen, Laenge begrenzen
@@ -49,6 +66,7 @@ export function parseInput(body: unknown): SearchInput | { error: string } {
   const input: SearchInput = {};
   if (typeof alter === "number") input.alter = alter;
   if (typeof ort === "string" && ort) input.ort = ort;
+  if (typeof kosten === "string" && kosten) input.kosten = kosten as Kosten;
   if (query) input.q = query;
   return input;
 }

@@ -7,13 +7,14 @@
 //   ALLOWED_ORIGINS    optional, kommagetrennt; Standard: GitHub-Pages-Vorschau + lokaler Astro-Server
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
-import { aiSummary, fallbackSummary, type Offer, offersHash, parseInput, sha256 } from "./core.ts";
+import { aiSummary, fallbackSummary, matchesKosten, type Offer, offersHash, parseInput, sha256 } from "./core.ts";
 
 const IP_LIMIT = 20; // Anfragen pro IP ...
 const IP_WINDOW_S = 600; // ... in 10 Minuten
 const AI_DAILY_LIMIT = 500; // KI-Aufrufe pro Tag insgesamt (zusaetzlich zum Limit in der Anthropic Console)
 const CACHE_MAX_AGE_S = 24 * 60 * 60; // Zusammenfassung pro Alter + Ort ca. 1 Tag cachen
 const MAX_OFFERS = 20;
+const MAX_OFFERS_BEFORE_FILTER = 200; // mit Kostenfilter mehr laden, dann filtern (kosten ist Freitext)
 
 const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://jakob-krey.github.io,http://localhost:4321")
   .split(",").map((s) => s.trim()).filter(Boolean);
@@ -114,12 +115,16 @@ Deno.serve(async (req) => {
   const input = parseInput(body);
   if ("error" in input) return json(input, 400, origin);
 
-  const { data, error } = await db.rpc("search_offers", { p_alter: input.alter ?? null, p_ort: input.ort ?? null, p_limit: MAX_OFFERS });
+  const { data, error } = await db.rpc("search_offers", {
+    p_alter: input.alter ?? null,
+    p_ort: input.ort ?? null,
+    p_limit: input.kosten ? MAX_OFFERS_BEFORE_FILTER : MAX_OFFERS,
+  });
   if (error) {
     console.error("search:", error.message);
     return json({ error: "Suche fehlgeschlagen." }, 500, origin);
   }
-  const offers = (data ?? []) as Offer[];
+  const offers = ((data ?? []) as Offer[]).filter((o) => matchesKosten(o, input.kosten)).slice(0, MAX_OFFERS);
   const summary = await summarize(offers, input.alter, input.ort, input.q);
   return json({ summary, offers }, 200, origin);
 });

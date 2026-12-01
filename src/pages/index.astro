@@ -6,7 +6,7 @@ const searchUrl = import.meta.env.PUBLIC_SUPABASE_URL
   : '';
 const anonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '';
 const ages = Array.from({ length: 13 }, (_, i) => i);
-const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden', 'Kostenlos', 'Am Nachmittag'];
+const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden', 'Draußen in der Natur', 'Am Nachmittag'];
 ---
 <Base title="Kido – Angebote für Kinder in Mülheim an der Ruhr">
   <div class="aura" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -62,6 +62,14 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
             <select name="ort">
               <option value="" selected>Jeder Ort</option>
               <option>Mülheim an der Ruhr</option>
+            </select>
+          </label>
+          <label class="pill">
+            <span class="sr">Kosten</span>
+            <select name="kosten">
+              <option value="" selected>Kosten egal</option>
+              <option value="kostenlos">Kostenlos</option>
+              <option value="kostenpflichtig">Kostenpflichtig</option>
             </select>
           </label>
           <button type="submit" class="send" aria-label="Angebote finden">
@@ -238,9 +246,9 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
 
   const now = new Date().toISOString();
   const demo: Offer[] = [
-    { titel: 'Beispiel: Babyschwimmen', kurzbeschreibung: 'Platzhalter: Wassergewöhnung für Babys mit einem Elternteil, in kleinen Gruppen.', kategorie: 'schwimmen', alter_von: 0, alter_bis: 2, anbieter: 'Beispiel-Anbieter', stadtteil: 'Innenstadt', kosten: null, termin_typ: 'regelmaessig', wochentage: ['samstag'], uhrzeit_von: '10:00', quelle_name: 'Demo', link_original: null, zuletzt_aktualisiert: now },
-    { titel: 'Beispiel: Kinderturnen', kurzbeschreibung: 'Platzhalter: Bewegungsspiele und Geräteturnen für Kita-Kinder.', kategorie: 'sport', alter_von: 3, alter_bis: 6, anbieter: 'Beispiel-Verein e. V.', stadtteil: 'Saarn', kosten: null, termin_typ: 'regelmaessig', wochentage: ['montag'], uhrzeit_von: '16:00', quelle_name: 'Demo', link_original: null, zuletzt_aktualisiert: now },
-    { titel: 'Beispiel: Ferien-Werkstatt', kurzbeschreibung: 'Platzhalter: Vier Tage Basteln, Bauen und Werken in den Osterferien.', kategorie: 'ferien', alter_von: 6, alter_bis: 12, anbieter: 'Beispiel-Träger', stadtteil: 'Styrum', kosten: null, termin_typ: 'mehrtaegig', zeitraum_von: '2027-04-06', zeitraum_bis: '2027-04-09', quelle_name: 'Demo', link_original: null, zuletzt_aktualisiert: now },
+    { titel: 'Beispiel: Babyschwimmen', kurzbeschreibung: 'Platzhalter: Wassergewöhnung für Babys mit einem Elternteil, in kleinen Gruppen.', kategorie: 'schwimmen', alter_von: 0, alter_bis: 2, anbieter: 'Beispiel-Anbieter', stadtteil: 'Innenstadt', kosten: '60 € für 10 Termine', termin_typ: 'regelmaessig', wochentage: ['samstag'], uhrzeit_von: '10:00', quelle_name: 'Demo', link_original: null, zuletzt_aktualisiert: now },
+    { titel: 'Beispiel: Kinderturnen', kurzbeschreibung: 'Platzhalter: Bewegungsspiele und Geräteturnen für Kita-Kinder.', kategorie: 'sport', alter_von: 3, alter_bis: 6, anbieter: 'Beispiel-Verein e. V.', stadtteil: 'Saarn', kosten: 'kostenlos', termin_typ: 'regelmaessig', wochentage: ['montag'], uhrzeit_von: '16:00', quelle_name: 'Demo', link_original: null, zuletzt_aktualisiert: now },
+    { titel: 'Beispiel: Ferien-Werkstatt', kurzbeschreibung: 'Platzhalter: Vier Tage Basteln, Bauen und Werken in den Osterferien.', kategorie: 'ferien', alter_von: 6, alter_bis: 12, anbieter: 'Beispiel-Träger', stadtteil: 'Styrum', kosten: 'kostenlos', termin_typ: 'mehrtaegig', zeitraum_von: '2027-04-06', zeitraum_bis: '2027-04-09', quelle_name: 'Demo', link_original: null, zuletzt_aktualisiert: now },
   ];
 
   const form = document.getElementById('search') as HTMLFormElement;
@@ -305,9 +313,12 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
     return '';
   }
 
+  // Gleiche Regel wie in der Edge Function (core.ts: isFree)
+  const isFree = (kosten: string) => /kostenlos|kostenfrei|gratis|^0+([,.]0+)?\s*€?$/i.test(kosten.trim());
+
   function costText(kosten: string | null) {
     if (!kosten) return '';
-    return /kostenlos|kostenfrei|gratis|^0+([,.]0+)?\s*€?$/i.test(kosten.trim()) ? 'Kostenlos' : 'Kostenpflichtig';
+    return isFree(kosten) ? 'Kostenlos' : 'Kostenpflichtig';
   }
 
   // Nur http(s)-Links zulassen; URL wird nicht doppelt kodiert
@@ -417,6 +428,7 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
     // Alter und Ort sind optional: leer = kein Filter
     const alter = data.get('alter') ? Number(data.get('alter')) : undefined;
     const ort = String(data.get('ort') ?? '') || undefined;
+    const kosten = String(data.get('kosten') ?? '') || undefined;
     const q = String(data.get('q') ?? '').trim().slice(0, 200);
     const btn = form.querySelector<HTMLButtonElement>('.send')!;
     btn.disabled = true;
@@ -426,7 +438,9 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
     try {
       const url = form.dataset.url;
       if (!url) {
-        const hits = demo.filter((o) => alter == null || (alter >= (o.alter_von ?? 0) && alter <= (o.alter_bis ?? 12)));
+        const hits = demo.filter((o) =>
+          (alter == null || (alter >= (o.alter_von ?? 0) && alter <= (o.alter_bis ?? 12))) &&
+          (!kosten || (!!o.kosten && (kosten === 'kostenlos') === isFree(o.kosten))));
         const n = hits.length;
         render(hits, n
           ? `Wir haben ${n === 1 ? 'ein Angebot' : `${n} Angebote`} für dich gefunden (Demo-Modus: nur Platzhalter).`
@@ -436,7 +450,7 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${form.dataset.key}` },
-        body: JSON.stringify({ alter, ort, q: q || undefined }),
+        body: JSON.stringify({ alter, ort, kosten, q: q || undefined }),
       });
       const json = await res.json().catch(() => ({}));
       if (res.status === 429) return render([], json.error ?? 'Zu viele Anfragen. Bitte versuche es gleich noch einmal.');

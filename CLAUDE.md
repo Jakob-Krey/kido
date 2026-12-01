@@ -46,6 +46,7 @@ Weitere Links:
 ## Arbeitsweise
 
 - Sprache: Deutsch (UI, Doku, Commit-Texte nach Bedarf).
+- **Git: direkt auf `main` committen und pushen**, keine eigenen Branches und keine PRs (Wunsch von Jakob).
 - Supabase-Zugriff per CLI; Migrationen in `supabase/migrations/`, RLS für alle Tabellen.
 - Deploy: GitHub Pages (Vorschau, `.github/workflows/deploy-pages.yml`, Push auf `main`);
   später All-Inkl mit eigener Domain (`ASTRO_SITE`/`ASTRO_BASE` anpassen, FTP-Action).
