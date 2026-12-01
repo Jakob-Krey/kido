@@ -21,12 +21,26 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
       <!-- Nach der Suche ersetzt die Zusammenfassung diesen Text -->
       <h1 id="headline" aria-live="polite">Kurse, Spielgruppen und Ferienprogramme aus geprüften lokalen Quellen.</h1>
 
+      <!-- Nach der Suche: weiter filtern (Suchfeld klappt hier auf) oder ganz neu anfangen -->
+      <div id="actions" class="actions" hidden>
+        <button type="button" id="refine" class="action" aria-expanded="false" aria-controls="refine-slot">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+          Weiter filtern
+        </button>
+        <button type="button" id="reset" class="action ghost">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" /></svg>
+          Neue Suche starten
+        </button>
+      </div>
+      <div id="refine-slot" class="refine-slot" hidden></div>
+
       <!-- Ergebnisse stehen wie im Chat ueber dem Eingabefeld -->
       <section id="results" hidden>
         <ul id="list" class="list"></ul>
         <p class="disclaimer">Angaben ohne Gewähr. Bitte prüfe Termine und Preise beim Anbieter.</p>
       </section>
 
+      <div id="start-slot">
       <form id="search" class="box" data-url={searchUrl} data-key={anonKey}>
         <label class="query">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -60,6 +74,7 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
         {suggestions.map((s) => <li><button type="button" class="chip" data-q={s}>{s}</button></li>)}
       </ul>
       <p class="hint">Ohne Anmeldung, ohne Cookies. Bitte keine persönlichen Daten in die freie Suche schreiben.</p>
+      </div>
     </section>
 
     <section class="facts">
@@ -113,6 +128,20 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
   /* Antwort der Suche: gleicher Platz, etwas kleiner, weil sie laenger sein kann */
   h1.is-answer { font-size: clamp(1.3rem, 2.3vw, 2rem); line-height: 1.3; max-width: 880px; }
   h1.is-loading { opacity: .55; }
+
+  /* Aktionen unter der Antwort: Weiter filtern | Neue Suche starten */
+  h1.is-answer + .actions { margin-top: -20px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 0 auto 28px; }
+  .action { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: .9rem; font-weight: 600;
+    cursor: pointer; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 99px;
+    padding: 8px 16px; box-shadow: var(--shadow); transition: border-color .15s, background .15s; }
+  .action svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .action:hover, .action[aria-expanded="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .action.ghost { background: transparent; box-shadow: none; color: var(--muted); }
+  .action.ghost:hover { color: var(--ink); }
+  .action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .actions[hidden] { display: none; }
+  .refine-slot { margin: 0 auto 32px; }
 
   .box, .chips, .hint { max-width: 820px; margin-left: auto; margin-right: auto; }
   .box { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
@@ -219,6 +248,12 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
   const list = document.getElementById('list') as HTMLUListElement;
   const headline = document.getElementById('headline') as HTMLElement;
   const textarea = form.querySelector('textarea')!;
+  const actions = document.getElementById('actions') as HTMLElement;
+  const refineBtn = document.getElementById('refine') as HTMLButtonElement;
+  const resetBtn = document.getElementById('reset') as HTMLButtonElement;
+  const refineSlot = document.getElementById('refine-slot') as HTMLElement;
+  const startSlot = document.getElementById('start-slot') as HTMLElement;
+  const startHeadline = headline.textContent ?? '';
 
   function esc(s: unknown) {
     const d = document.createElement('div');
@@ -324,7 +359,40 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
     const colors = shuffledColors();
     list.innerHTML = offers.map((o, i) => card(o, colors[i % colors.length])).join('');
     results.hidden = offers.length === 0;
+    // Nach der Suche: Startbereich weg, Aktionen unter der Antwort zeigen
+    startSlot.hidden = true;
+    actions.hidden = false;
+    setRefineOpen(false);
   }
+
+  // Suchfeld (mit den bisherigen Angaben) unter "Weiter filtern" auf- und zuklappen
+  function setRefineOpen(open: boolean) {
+    if (open) refineSlot.append(form);
+    refineSlot.hidden = !open;
+    refineBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  refineBtn.addEventListener('click', () => {
+    const open = refineBtn.getAttribute('aria-expanded') !== 'true';
+    setRefineOpen(open);
+    if (open) textarea.focus();
+  });
+
+  // Neue Suche: alles zuruecksetzen, Startzustand wie beim ersten Aufruf
+  resetBtn.addEventListener('click', () => {
+    form.reset();
+    startSlot.prepend(form);
+    refineSlot.hidden = true;
+    refineBtn.setAttribute('aria-expanded', 'false');
+    actions.hidden = true;
+    startSlot.hidden = false;
+    list.innerHTML = '';
+    results.hidden = true;
+    headline.textContent = startHeadline;
+    headline.classList.remove('is-answer', 'is-loading');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    textarea.focus({ preventScroll: true });
+  });
 
   // Vorschlags-Chips fuellen die freie Suche
   document.querySelectorAll<HTMLButtonElement>('.chip').forEach((chip) => {
@@ -359,7 +427,10 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
       const url = form.dataset.url;
       if (!url) {
         const hits = demo.filter((o) => alter == null || (alter >= (o.alter_von ?? 0) && alter <= (o.alter_bis ?? 12)));
-        render(hits, 'Demo-Modus: Das Backend ist noch nicht angebunden, dies sind nur Platzhalter.');
+        const n = hits.length;
+        render(hits, n
+          ? `Wir haben ${n === 1 ? 'ein Angebot' : `${n} Angebote`} für dich gefunden (Demo-Modus: nur Platzhalter).`
+          : 'Leider nichts gefunden (Demo-Modus: nur Platzhalter).');
         return;
       }
       const res = await fetch(url, {
