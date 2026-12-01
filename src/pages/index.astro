@@ -163,26 +163,12 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
 
 <style is:global>
   /* Angebotskarte: Titel | Fakten | Stand + Button */
-  .card { --card-bg: var(--card);
-    display: flex; flex-direction: column; gap: 14px; text-align: left; background: var(--card-bg);
+  .card { display: flex; flex-direction: column; gap: 14px; text-align: left; background: var(--card);
     border: 1px solid rgb(0 0 0 / .04); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
-  /* Pastell-Hintergruende, werden pro Suche zufaellig verteilt (Nachbarn nie gleich) */
-  .bg-rose { --card-bg: #fde4df; }
-  .bg-lavender { --card-bg: #ece5fb; }
-  .bg-sky { --card-bg: #dbf2fa; }
-  .bg-butter { --card-bg: #fdf0c9; }
-  .bg-mint { --card-bg: #dcf2e4; }
-  .bg-peach { --card-bg: #fde8d4; }
-  .bg-ice { --card-bg: #e8f0fd; }
   .card h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
-  /* Fakten als Liste: Icon-Kreis | kleines Label | Wert */
-  .info { list-style: none; display: grid; gap: 12px; margin: 0; padding: 0; }
-  .info li { display: flex; align-items: center; gap: 12px; }
-  .info-icon { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
-    background: rgb(255 255 255 / .75); border: 1px solid rgb(0 0 0 / .06); }
-  .info-icon svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 1.8;
-    stroke-linecap: round; stroke-linejoin: round; }
-  .info-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+  /* Fakten als Liste: kleines Label | Wert */
+  .info { list-style: none; display: grid; gap: 10px; margin: 0; padding: 0; }
+  .info li { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
   .info-label { font-size: .7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
     color: rgb(24 28 26 / .55); }
   .info-value { font-size: .95rem; color: var(--ink); }
@@ -231,18 +217,6 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
     montag: 'Montags', dienstag: 'Dienstags', mittwoch: 'Mittwochs', donnerstag: 'Donnerstags',
     freitag: 'Freitags', samstag: 'Samstags', sonntag: 'Sonntags',
   };
-  const KARTEN_FARBEN = ['bg-rose', 'bg-lavender', 'bg-sky', 'bg-butter', 'bg-mint', 'bg-peach', 'bg-ice'];
-
-  // Farben pro Suche zufaellig mischen; der Reihe nach vergeben, damit Nachbarn verschieden sind
-  function shuffledColors() {
-    const a = [...KARTEN_FARBEN];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-
   function ageText(o: Offer) {
     if (o.alter_von == null && o.alter_bis == null) return '';
     if (o.alter_von === o.alter_bis) return `${o.alter_von} Jahre`;
@@ -287,31 +261,22 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
     }
   }
 
-  // Einfache Linien-Icons (24er viewBox)
-  const ICONS: Record<string, string> = {
-    alter: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
-    ort: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
-    wann: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    kosten: '<path d="M17 6.5a6.5 6.5 0 1 0 0 11"/><path d="M4 10h9M4 14h9"/>',
-  };
-
-  function infoRow(icon: string, label: string, value: string) {
-    return `<li><span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[icon]}</svg></span>
-      <span class="info-text"><span class="info-label">${label}</span><span class="info-value">${esc(value)}</span></span></li>`;
+  function infoRow(label: string, value: string) {
+    return `<li><span class="info-label">${label}</span><span class="info-value">${esc(value)}</span></li>`;
   }
 
-  function card(o: Offer, bg: string) {
+  function card(o: Offer) {
     const link = safeUrl(o.link_original);
-    const facts: [string, string, string][] = [
-      ['alter', 'Alter', ageText(o)],
-      ['ort', 'Ort', o.stadtteil || o.ort || ''],
-      ['wann', 'Wann', timeText(o)],
-      ['kosten', 'Kosten', costText(o.kosten)],
+    const facts: [string, string][] = [
+      ['Alter', ageText(o)],
+      ['Ort', o.stadtteil || o.ort || ''],
+      ['Wann', timeText(o)],
+      ['Kosten', costText(o.kosten)],
     ];
     return `
-      <li class="card ${bg}">
+      <li class="card">
         <h3>${esc(o.titel)}</h3>
-        <ul class="info">${facts.filter(([, , v]) => v).map(([i, l, v]) => infoRow(i, l, v)).join('')}</ul>
+        <ul class="info">${facts.filter(([, v]) => v).map(([l, v]) => infoRow(l, v)).join('')}</ul>
         <div class="card-foot">
           <span class="stand"><strong>Stand: ${new Date(o.zuletzt_aktualisiert).toLocaleDateString('de-DE')}</strong>Quelle: ${esc(o.quelle_name)}</span>
           ${link ? `<a class="go" href="${esc(link)}" rel="noopener" target="_blank">Zum Angebot
@@ -330,8 +295,7 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
 
   function render(offers: Offer[], text: string) {
     showText(text);
-    const colors = shuffledColors();
-    list.innerHTML = offers.map((o, i) => card(o, colors[i % colors.length])).join('');
+    list.innerHTML = offers.map((o) => card(o)).join('');
     results.hidden = offers.length === 0;
   }
 
