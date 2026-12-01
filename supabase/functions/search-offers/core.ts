@@ -28,24 +28,29 @@ export type Offer = {
   quelle_name: string;
 };
 
-export type SearchInput = { alter: number; ort: string; q?: string };
+export type SearchInput = { alter?: number; ort?: string; q?: string };
 export const MAX_QUERY_LENGTH = 200;
 
 /** Prueft den Request-Body. Gibt die bereinigte Eingabe oder eine Fehlermeldung zurueck. */
 export function parseInput(body: unknown): SearchInput | { error: string } {
   if (typeof body !== "object" || body === null) return { error: "Ungültige Anfrage." };
   const { alter, ort, q } = body as Record<string, unknown>;
-  if (typeof alter !== "number" || !Number.isInteger(alter) || alter < 0 || alter > 12) {
+  // Alter und Ort sind optional (fehlend/null = kein Filter)
+  if (alter != null && (typeof alter !== "number" || !Number.isInteger(alter) || alter < 0 || alter > 12)) {
     return { error: "Alter muss eine ganze Zahl von 0 bis 12 sein." };
   }
-  if (typeof ort !== "string" || !(ORTE as readonly string[]).includes(ort)) {
+  if (ort != null && ort !== "" && (typeof ort !== "string" || !(ORTE as readonly string[]).includes(ort))) {
     return { error: "Dieser Ort wird noch nicht unterstützt." };
   }
   if (q !== undefined && typeof q !== "string") return { error: "Ungültige Suche." };
   // Freitext: Steuerzeichen entfernen, Leerraum zusammenfassen, Laenge begrenzen
   const query = (q ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim()
     .slice(0, MAX_QUERY_LENGTH);
-  return query ? { alter, ort, q: query } : { alter, ort };
+  const input: SearchInput = {};
+  if (typeof alter === "number") input.alter = alter;
+  if (typeof ort === "string" && ort) input.ort = ort;
+  if (query) input.q = query;
+  return input;
 }
 
 /** Fingerabdruck der Treffer, damit der Cache bei geaenderten Angeboten neu erzeugt wird. */
@@ -60,15 +65,15 @@ export async function sha256(text: string): Promise<string> {
 }
 
 /** Einfacher Text ohne KI (kein API-Key, Fehler oder Limit erreicht). */
-export function fallbackSummary(offers: Offer[], alter: number): string {
-  const wer = alter === 0 ? "Kinder unter 1 Jahr" : `${alter}-Jährige`;
-  if (offers.length === 0) return `Für ${wer} haben wir gerade keine passenden Angebote gefunden.`;
-  if (offers.length === 1) return `Wir haben 1 passendes Angebot für ${wer} gefunden.`;
-  return `Wir haben ${offers.length} passende Angebote für ${wer} gefunden.`;
+export function fallbackSummary(offers: Offer[], alter?: number): string {
+  const fuer = alter == null ? "" : alter === 0 ? " für Kinder unter 1 Jahr" : ` für ${alter}-Jährige`;
+  if (offers.length === 0) return `Wir haben gerade keine passenden Angebote${fuer} gefunden.`;
+  if (offers.length === 1) return `Wir haben 1 passendes Angebot${fuer} gefunden.`;
+  return `Wir haben ${offers.length} passende Angebote${fuer} gefunden.`;
 }
 
 const SYSTEM_PROMPT = `Du schreibst für Kido, eine Website, auf der Eltern in Mülheim an der Ruhr Angebote für ihre Kinder finden.
-Du bekommst das Alter eines Kindes und eine Liste passender Angebote aus unserer Datenbank (JSON).
+Du bekommst das Alter eines Kindes (falls angegeben) und eine Liste passender Angebote aus unserer Datenbank (JSON).
 
 Schreibe eine kurze, freundliche Zusammenfassung für die Eltern auf Deutsch (Du-Form), höchstens 3–4 Sätze, als Fließtext ohne Überschriften, Listen oder Markdown.
 
@@ -104,7 +109,7 @@ function forPrompt(o: Offer) {
 export async function aiSummary(
   client: Anthropic,
   offers: Offer[],
-  alter: number,
+  alter: number | undefined,
   q?: string,
 ): Promise<string | null> {
   const today = new Date().toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" });
@@ -116,7 +121,7 @@ export async function aiSummary(
     system: SYSTEM_PROMPT,
     messages: [{
       role: "user",
-      content: `Heute ist der ${today}. Alter des Kindes: ${alter} Jahre.\n\n<angebote>\n${
+      content: `Heute ist der ${today}. Alter des Kindes: ${alter == null ? "nicht angegeben" : `${alter} Jahre`}.\n\n<angebote>\n${
         JSON.stringify(offers.map(forPrompt))
       }\n</angebote>${wunsch}`,
     }],

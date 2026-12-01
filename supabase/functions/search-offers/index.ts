@@ -59,14 +59,17 @@ async function withinLimit(key: string, limit: number, windowS: number): Promise
   return data === true;
 }
 
-async function summarize(offers: Offer[], alter: number, ort: string, q?: string): Promise<string> {
+async function summarize(offers: Offer[], alter: number | undefined, ort: string | undefined, q?: string): Promise<string> {
   if (!anthropic || offers.length === 0) return fallbackSummary(offers, alter);
 
   // Cache nur ohne freie Suche: Freitext wird weder gecacht noch gespeichert.
   const hash = await offersHash(offers);
+  // Cache-Schluessel: ohne Alter/Ort stehen -1 bzw. '' fuer "alle"
+  const cacheAlter = alter ?? -1;
+  const cacheOrt = ort ?? "";
   if (!q) {
     const cached = await admin.rpc("get_cached_summary", {
-      p_alter: alter, p_ort: ort, p_offers_hash: hash, p_max_age_seconds: CACHE_MAX_AGE_S,
+      p_alter: cacheAlter, p_ort: cacheOrt, p_offers_hash: hash, p_max_age_seconds: CACHE_MAX_AGE_S,
     });
     if (!cached.error && typeof cached.data === "string" && cached.data) return cached.data;
   }
@@ -77,7 +80,7 @@ async function summarize(offers: Offer[], alter: number, ort: string, q?: string
     const text = await aiSummary(anthropic, offers, alter, q);
     if (!text) return fallbackSummary(offers, alter);
     if (!q) {
-      const put = await admin.rpc("put_cached_summary", { p_alter: alter, p_ort: ort, p_offers_hash: hash, p_summary: text });
+      const put = await admin.rpc("put_cached_summary", { p_alter: cacheAlter, p_ort: cacheOrt, p_offers_hash: hash, p_summary: text });
       if (put.error) console.error("cache:", put.error.message);
     }
     return text;
@@ -111,7 +114,7 @@ Deno.serve(async (req) => {
   const input = parseInput(body);
   if ("error" in input) return json(input, 400, origin);
 
-  const { data, error } = await db.rpc("search_offers", { p_alter: input.alter, p_ort: input.ort, p_limit: MAX_OFFERS });
+  const { data, error } = await db.rpc("search_offers", { p_alter: input.alter ?? null, p_ort: input.ort ?? null, p_limit: MAX_OFFERS });
   if (error) {
     console.error("search:", error.message);
     return json({ error: "Suche fehlgeschlagen." }, 500, origin);
