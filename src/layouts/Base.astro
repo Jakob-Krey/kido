@@ -21,21 +21,18 @@ const { title, description = 'Kurse, Spielgruppen und Ferienprogramme in Mülhei
 
 <style is:global>
   /* Nur Systemschriften: keine externen Font-Dienste (DSGVO) */
+  /* Immer heller Modus (bewusst kein automatischer Dark Mode) */
   :root {
-    --bg: #f5f4f1; --card: #fff; --ink: #1f1a16; --muted: #6b635c; --line: #e7e3de;
-    --accent: #f07a2b; --accent-dark: #c95f17; --accent-soft: #fdeee3;
-    --radius: 18px; --shadow: 0 1px 2px rgb(0 0 0 / .04), 0 12px 32px -12px rgb(60 40 20 / .18);
+    color-scheme: light;
+    --bg: #f4f5f3; --card: #fff; --ink: #181c1a; --muted: #5f6762; --line: #e3e6e2;
+    --accent: #2e8b57; --accent-dark: #236b43; --accent-soft: #e5f3ea;
+    --radius: 18px; --shadow: 0 1px 2px rgb(0 0 0 / .04), 0 12px 32px -12px rgb(20 50 35 / .18);
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #161412; --card: #211e1b; --ink: #f3eee9; --muted: #aaa196; --line: #34302b;
-      --accent-soft: #3a2616; --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 12px 32px -12px rgb(0 0 0 / .6); }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); }
   .wrap { max-width: 1280px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
   h1, h2, h3 { line-height: 1.15; }
   a { color: var(--accent-dark); }
-  @media (prefers-color-scheme: dark) { a { color: var(--accent); } }
 </style>
