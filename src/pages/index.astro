@@ -154,8 +154,10 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
     padding: 8px 16px; box-shadow: var(--shadow); transition: border-color .15s, background .15s; }
   .action svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .action:hover, .action[aria-expanded="true"] { border-color: var(--accent); background: var(--accent-soft); }
-  .action.ghost { background: transparent; box-shadow: none; color: var(--muted); }
-  .action.ghost:hover { color: var(--ink); }
+  /* Zweitrangige Aktion: halbtransparentes Weiss, damit sie auf jedem Hintergrund lesbar bleibt */
+  .action.ghost { background: rgb(255 255 255 / .6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border-color: rgb(255 255 255 / .8); box-shadow: none; color: #3f4642; }
+  .action.ghost:hover { background: var(--card); border-color: var(--line); color: var(--ink); }
   .action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .actions[hidden] { display: none; }
   .refine-slot { margin: 0 auto 32px; }
