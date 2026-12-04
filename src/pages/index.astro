@@ -118,7 +118,7 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
 <style>
   /* Hintergrund: weiche Gruentoene, die langsam fliessen (nur transform, laeuft fluessig) */
   .aura { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-    background: linear-gradient(180deg, var(--page-tint) 0%, color-mix(in srgb, var(--page-tint) 45%, var(--bg)) 75%); }
+    background: linear-gradient(180deg, var(--page-tint) 0%, color-mix(in srgb, var(--page-tint) 70%, var(--bg)) 80%); }
   .aura span { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; will-change: transform; }
   .aura span:nth-child(1) { width: 55vmax; height: 55vmax; left: -15vmax; top: -20vmax; background: var(--page-deep);
     animation: drift-a 26s ease-in-out infinite alternate; }
@@ -176,6 +176,8 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
     background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6762' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px;
     border: 1px solid var(--line); border-radius: 99px; padding: 7px 32px 7px 14px; }
   .pill select:invalid { color: var(--muted); }
+  /* iOS zoomt beim Antippen von Feldern mit weniger als 16px Schrift */
+  @media (hover: none) { .pill select, textarea { font-size: 16px; } }
   .pill select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .send { margin-left: auto; width: 44px; height: 44px; border-radius: 13px; border: 0; cursor: pointer;
     background: var(--accent); display: grid; place-items: center; transition: background .15s, transform .1s; }
@@ -202,7 +204,7 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
   .list:focus-visible .card.is-active { outline: 2px solid var(--accent); outline-offset: 3px; }
   .list > :global(.card) { flex: 0 0 var(--card-w); scroll-snap-align: center; scroll-snap-stop: always;
     transition: transform .35s ease, opacity .35s ease; }
-  .list > :global(.card:not(.is-active)) { opacity: .6; transform: scale(.94); cursor: pointer; }
+  .list > :global(.card:not(.is-active)) { opacity: .8; transform: scale(.94); cursor: pointer; }
   .nav { position: absolute; top: calc(50% - 30px); z-index: 1; width: 44px; height: 44px; border-radius: 50%;
     display: grid; place-items: center; cursor: pointer; border: 1px solid var(--line); background: var(--card);
     box-shadow: var(--shadow); transition: opacity .2s, background .15s; }
@@ -237,16 +239,17 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
   /* Angebotskarte: Titel | Fakten | Stand + Button */
   .card { --tint: #fff;
     display: flex; flex-direction: column; gap: 14px; text-align: left;
-    background: color-mix(in srgb, var(--tint) 45%, #fff);
+    background: color-mix(in srgb, var(--tint) 80%, #fff);
     border: 1px solid rgb(0 0 0 / .04); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
   /* Sehr leichte Pastell-Toene, pro Suche zufaellig verteilt (Nachbarn nie gleich) */
-  .bg-rose { --tint: #fde4df; --deep: #f7bfb3; }
-  .bg-lavender { --tint: #ece5fb; --deep: #d2c3f5; }
-  .bg-sky { --tint: #dbf2fa; --deep: #ade0f1; }
-  .bg-butter { --tint: #fdf0c9; --deep: #f6db8a; }
-  .bg-mint { --tint: #dcf2e4; --deep: #b4e0c3; }
-  .bg-peach { --tint: #fde8d4; --deep: #f7c9a0; }
-  .bg-ice { --tint: #e8f0fd; --deep: #c3d6f8; }
+  /* --tint: Karte (hell) | --deep: Seitenhintergrund | --vivid: Farbflecken im Hintergrund */
+  .bg-rose { --tint: #fde4df; --deep: #f9b8aa; --vivid: #f4897a; }
+  .bg-lavender { --tint: #ece5fb; --deep: #cbb8f5; --vivid: #a98ded; }
+  .bg-sky { --tint: #dbf2fa; --deep: #9fd9ef; --vivid: #5fbfe3; }
+  .bg-butter { --tint: #fdf0c9; --deep: #f7d877; --vivid: #f1c03c; }
+  .bg-mint { --tint: #dcf2e4; --deep: #a3d9b6; --vivid: #6cc28d; }
+  .bg-peach { --tint: #fde8d4; --deep: #f8c08c; --vivid: #f39a55; }
+  .bg-ice { --tint: #e8f0fd; --deep: #b9cff8; --vivid: #8aaef2; }
 
   /* Seitenhintergrund folgt der aktiven Karte (weicher Uebergang ueber registrierte Farb-Variablen) */
   @property --page-tint { syntax: '<color>'; inherits: true; initial-value: #eef6f0; }
@@ -425,8 +428,8 @@ const suggestions = ['Etwas Sportliches', 'Musik oder Theater', 'Kreativ werden'
       return;
     }
     const cs = getComputedStyle(el);
-    root.style.setProperty('--page-tint', cs.getPropertyValue('--tint').trim());
-    root.style.setProperty('--page-deep', cs.getPropertyValue('--deep').trim());
+    root.style.setProperty('--page-tint', cs.getPropertyValue('--deep').trim());
+    root.style.setProperty('--page-deep', cs.getPropertyValue('--vivid').trim());
   }
 
   function setActive(i: number) {
